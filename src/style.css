@@ -179,6 +179,81 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.game-hud > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: min(calc(100% - 40px), 380px);
+  padding: 32px 24px;
+  border: 1px solid rgb(153 178 255 / 30%);
+  border-radius: 24px;
+  background: rgb(7 11 22 / 92%);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 35%);
+  text-align: center;
+  transform: translate(-50%, -50%);
+  backdrop-filter: blur(12px);
+}
+
+.result-panel[hidden] {
+  display: none;
+}
+
+.result-eyebrow {
+  margin: 0 0 8px;
+  color: #aab8e9;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.result-panel h2 {
+  margin: 0;
+  font-size: 2.25rem;
+}
+
+.final-score {
+  margin: 18px 0 24px;
+  color: #a9b0c9;
+  font-size: 1.05rem;
+}
+
+.final-score strong {
+  color: #f3f5ff;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.restart-button {
+  min-width: 176px;
+  min-height: 54px;
+  padding: 14px 30px;
+  border: 0;
+  border-radius: 999px;
+  background: #dce5ff;
+  color: #10172d;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.restart-button:hover {
+  background: #fff;
+  box-shadow: 0 0 30px rgb(160 183 255 / 25%);
+}
+
+.restart-button:focus-visible {
+  outline: 3px solid #8da7ff;
+  outline-offset: 4px;
+}
+
 .game-screen canvas {
   display: block;
   width: 100%;

@@ -18,8 +18,14 @@ document.querySelector('#app').innerHTML = `
   </main>
   <section class="game-screen" id="game-screen" aria-label="Área de jogo" hidden>
     <div class="game-hud" aria-live="polite">
-      <span>Pontuação</span>
-      <strong id="score">0</strong>
+      <span>Pontuação <strong id="score">0</strong></span>
+      <span>Tempo <strong id="time">30</strong>s</span>
+    </div>
+    <div class="result-panel" id="result-panel" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <p class="result-eyebrow">Partida encerrada</p>
+      <h2 id="result-title">Resultado</h2>
+      <p class="final-score">Pontuação: <strong id="final-score">0</strong></p>
+      <button class="restart-button" id="restart-button" type="button">Reiniciar</button>
     </div>
   </section>
 `
@@ -50,8 +56,65 @@ playButton.addEventListener('click', async () => {
       .fill({ color: 0xc5d5ff })
 
     const scoreElement = document.querySelector('#score')
+    const timeElement = document.querySelector('#time')
+    const resultPanel = document.querySelector('#result-panel')
+    const finalScoreElement = document.querySelector('#final-score')
+    const restartButton = document.querySelector('#restart-button')
     const targetRadius = 42
     let score = 0
+    let timeRemaining = 30
+    let timerId = null
+    let gameActive = false
+
+    const clearGameTimer = () => {
+      if (timerId !== null) {
+        window.clearInterval(timerId)
+        timerId = null
+      }
+    }
+
+    const finishGame = () => {
+      if (!gameActive) return
+
+      gameActive = false
+      timeRemaining = 0
+      timeElement.textContent = '0'
+      clearGameTimer()
+      target.eventMode = 'none'
+      target.cursor = null
+      finalScoreElement.textContent = String(score)
+      resultPanel.hidden = false
+      restartButton.focus()
+    }
+
+    const startTimer = () => {
+      clearGameTimer()
+
+      const deadline = Date.now() + 30_000
+      timerId = window.setInterval(() => {
+        const remainingMilliseconds = Math.max(0, deadline - Date.now())
+        timeRemaining = Math.ceil(remainingMilliseconds / 1000)
+        timeElement.textContent = String(timeRemaining)
+
+        if (remainingMilliseconds === 0) {
+          finishGame()
+        }
+      }, 100)
+    }
+
+    const startGame = () => {
+      clearGameTimer()
+      score = 0
+      timeRemaining = 30
+      gameActive = true
+      scoreElement.textContent = '0'
+      timeElement.textContent = '30'
+      resultPanel.hidden = true
+      target.eventMode = 'static'
+      target.cursor = 'pointer'
+      moveTarget()
+      startTimer()
+    }
 
     const moveTarget = () => {
       const width = app.screen.width
@@ -70,12 +133,15 @@ playButton.addEventListener('click', async () => {
     target.eventMode = 'static'
     target.cursor = 'pointer'
     target.on('pointertap', () => {
+      if (!gameActive) return
+
       score += 10
       scoreElement.textContent = String(score)
       moveTarget()
     })
 
-    moveTarget()
+    restartButton.addEventListener('click', startGame)
+    startGame()
     app.renderer.on('resize', () => {
       if (
         app.screen.width <= targetRadius * 2 ||
